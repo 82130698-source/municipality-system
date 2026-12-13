@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Municipality Management System</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14212e;--mute:#5d6b7a;--line:#d8e0e8;--side:#143049;--sideink:#c5d3e0;--acc:#1f6f8b;--warn:#c47f00;--ok:#2a8a57;--bad:#c0392b;--hl:#e3eff5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1620;--card:#16222f;--ink:#e6edf4;--mute:#93a3b3;--line:#27384a;--side:#0a1119;--acc:#4fb0cf;--warn:#e0a526;--ok:#4cc38a;--bad:#ef6b5b;--hl:#1b3042}}
+:root[data-theme="dark"]{--bg:#0e1620;--card:#16222f;--ink:#e6edf4;--mute:#93a3b3;--line:#27384a;--side:#0a1119;--acc:#4fb0cf;--warn:#e0a526;--ok:#4cc38a;--bad:#ef6b5b;--hl:#1b3042}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;display:flex;min-height:100vh}
+[dir=rtl] body{font-family:Cairo,"IBM Plex Sans",system-ui,sans-serif}
+nav{width:236px;background:var(--side);color:var(--sideink);padding:18px 10px;flex:none;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font-size:16px;color:#fff;margin:0 8px 18px;line-height:1.4}
+nav small{display:block;margin:14px 8px 4px;color:#7f97ad;font-size:12px}
+nav button{display:block;width:100%;text-align:start;background:none;border:0;color:inherit;padding:8px 10px;border-radius:6px;font:inherit;cursor:pointer}
+nav button:hover{background:rgba(255,255,255,.07)}nav button.on{background:var(--acc);color:#fff}
+nav button.lang{margin-top:16px;border:1px solid #3b5870;text-align:center}
+main{flex:1;min-width:0;padding:24px 28px}
+h2{margin:0 0 4px;font-size:22px;font-weight:600}.sub{color:var(--mute);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}.k b{display:block;font-size:26px;font-weight:600}.k span{color:var(--mute);font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:0}
+button.b{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.b.g{background:none;color:var(--acc)}button.b:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}th{color:var(--mute);font-weight:500;background:var(--hl)}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;border:1px solid currentColor}
+.new,.pending,.open,.late{color:var(--warn)}.done,.paid,.approved{color:var(--ok)}.rejected{color:var(--bad)}.prog{color:var(--acc)}
+.empty{color:var(--mute);padding:18px;text-align:center}
+.tot{display:flex;justify-content:flex-end;align-items:center;gap:24px;margin-top:12px;font-weight:600}
+.note{background:var(--hl);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:16px}
+#toast{position:fixed;inset-inline-end:16px;bottom:16px;background:var(--bad);color:#fff;padding:10px 14px;border-radius:8px;display:none}
+@media(max-width:760px){body{flex-direction:column}nav{width:100%;height:auto;position:static;display:flex;flex-wrap:wrap;gap:4px;padding:10px}nav h1,nav small{display:none}nav button{width:auto}main{padding:16px}}
+.login{max-width:340px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px}.login input{width:100%;margin-bottom:10px}.login h2{margin-bottom:16px}
+@media print{nav,#toast,.noprint{display:none}}
+</style></head><body>
+<nav id="nav"></nav><main id="main"></main><div id="toast" role="alert"></div>
+<script>
+const AR={"Sign in":"تسجيل الدخول","Username":"اسم المستخدم","Password":"كلمة المرور","Sign out":"تسجيل الخروج","Wrong username or password.":"اسم المستخدم أو كلمة المرور غير صحيحة.","Too many attempts. Wait a minute.":"محاولات كثيرة. انتظر دقيقة.","Users":"المستخدمون","Name":"الاسم","Role":"الدور","Active":"فعّال","Add user":"إضافة مستخدم","Password (8+ characters)":"كلمة المرور (8 أحرف فأكثر)","Disable":"تعطيل","Enable":"تفعيل","Reset password":"إعادة تعيين كلمة المرور","New password (8+ characters)":"كلمة المرور الجديدة (8 أحرف فأكثر)","Download backup":"تنزيل نسخة احتياطية","Print":"طباعة","User":"المستخدم","admin":"مدير","clerk":"موظف ديوان","engineer":"مهندس","cashier":"أمين صندوق","viewer":"مطّلع","Login":"دخول","User added":"إضافة مستخدم","User updated":"تحديث مستخدم","Backup":"نسخة احتياطية","Deleted":"حذف","Receipt":"إصدار إيصال","Municipality":"البلدية","Received from":"استلمنا من","Cashier":"أمين الصندوق","Request not allowed for your role.":"هذا الإجراء غير مسموح لدورك.","Could not save. Check your access and try again.":"تعذّر الحفظ. تحقق من صلاحياتك وحاول مجدداً.","Connection lost. Retrying…":"انقطع الاتصال. إعادة المحاولة…","Municipality Management System":"نظام إدارة البلدية","Modules":"الأقسام","Dashboard":"لوحة المؤشرات","Requests & complaints":"الطلبات والشكاوى","Permits & licences":"الرخص والتراخيص","Property records & fees":"سجلات العقارات والرسوم","Work orders":"أوامر العمل","Document archive":"أرشيف المستندات","Audit trail":"سجل التدقيق","Live indicators across all modules.":"مؤشرات مباشرة لجميع الأقسام.","Open citizen requests":"طلبات المواطنين المفتوحة","Permits awaiting approval":"رخص بانتظار الموافقة","Active work orders":"أوامر عمل جارية","Fees outstanding (LBP)":"رسوم مستحقة (ل.ل.)","Collected (LBP)":"المحصّل (ل.ل.)","Latest requests":"آخر الطلبات","ID":"الرقم","Citizen":"المواطن","Subject":"الموضوع","Status":"الحالة","Type":"النوع","Date":"التاريخ","Citizen name":"اسم المواطن","Register request":"تسجيل الطلب","Register, assign and follow up with clear status.":"سجّل الطلبات وتابعها بحالة واضحة.","Request":"طلب","Complaint":"شكوى","Start":"بدء","Close":"إغلاق","New":"جديد","In progress":"قيد المعالجة","Done":"منجز","Pending":"معلّق","Approved":"موافق عليه","Rejected":"مرفوض","Open":"مفتوح","Paid":"مدفوع","Overdue":"متأخر","Applicant":"مقدّم الطلب","Submit application":"تقديم الطلب","Building permit":"رخصة بناء","Business licence":"رخصة مهنة","Certificate":"شهادة","Current step":"المرحلة الحالية","Submitted":"مقدَّم","Technical review":"مراجعة فنية","Council approval":"موافقة المجلس","Issued":"صادر","Next step":"المرحلة التالية","Approve & issue":"موافقة وإصدار","Reject":"رفض","Approval workflow":"مسار الموافقة","Pick a property, tick the years to collect, then issue a receipt.":"اختر عقاراً، حدّد السنوات المراد تحصيلها ثم أصدر إيصالاً.","Block":"البلوك","Residential":"سكني","Commercial":"تجاري","Year":"السنة","Rental value fee":"رسم القيمة التأجيرية","Sidewalk & sewer fee":"رسم أرصفة ومجارير","Transfer fee":"رسم الانتقال","Late penalty":"غرامة التأخير","Total":"المجموع","Selected":"المحدد","LBP":"ل.ل.","Issue receipt":"إصدار إيصال","Receipts issued":"الإيصالات الصادرة","No.":"الرقم","Property":"العقار","Years":"السنوات","Add property":"إضافة عقار","Owner":"المالك","Address":"العنوان","Add":"إضافة","Plan maintenance, dispatch teams, track completion.":"خطّط للصيانة وأرسل الفرق وتابع الإنجاز.","Task":"المهمة","Team":"الفريق","Dispatch team":"إرسال فريق","Roads A":"الطرقات","Electric":"الكهرباء","Water":"المياه","Sanitation":"النظافة","Mark done":"تم الإنجاز","Index and retrieve decisions and correspondence.":"فهرسة القرارات والمراسلات واسترجاعها.","Search archive":"بحث في الأرشيف","Title":"العنوان","Decision":"قرار","Correspondence":"مراسلة","Contract":"عقد","Archive document":"أرشفة المستند","Every change made to the system.":"كل تغيير جرى على النظام.","Time":"الوقت","Action":"الإجراء","Nothing here yet.":"لا توجد سجلات بعد.","Load sample data":"تحميل بيانات تجريبية","The database is empty. Load sample data to explore, or start adding records.":"قاعدة البيانات فارغة. حمّل بيانات تجريبية للاستكشاف أو ابدأ بإضافة السجلات.","Sign in to claude.ai to use this system.":"سجّل الدخول إلى claude.ai لاستخدام النظام.","View only: you can read records but not change them.":"عرض فقط: يمكنك قراءة السجلات دون تعديلها.","Could not save. Check your access and try again.":"تعذّر الحفظ. تحقق من صلاحياتك وحاول مجدداً.","Registered":"تسجيل طلب","Application":"تقديم طلب رخصة","Receipt":"إصدار إيصال","Property added":"إضافة عقار","Work order":"أمر عمل","Archived":"أرشفة مستند","Updated":"تحديث","Streetlight out on Main St":"عطل إنارة الشارع الرئيسي","Birth certificate copy":"نسخة إفادة ولادة","Garbage not collected":"عدم رفع النفايات","Repair pothole, Orchard Rd":"إصلاح حفرة في طريق البستان","Replace streetlight bulb":"تبديل مصباح إنارة","Council decision 14/2026 – road paving":"قرار المجلس 14/2026 – تعبيد الطرقات","Letter to water authority":"كتاب إلى مؤسسة المياه","Main St, Block 69":"الشارع الرئيسي، بلوك 69","Orchard Rd, Block 41":"طريق البستان، بلوك 41","العربية":"English"};
+const STEPS=["Submitted","Technical review","Council approval","Issued"],LBL={new:"New",prog:"In progress",done:"Done",pending:"Pending",approved:"Approved",rejected:"Rejected",open:"Open",paid:"Paid",late:"Overdue"};
+const MAP={req:"requests",permits:"permits",props:"properties",fees:"fees",receipts:"receipts",wo:"work_orders",docs:"documents",audit:"audit"};
+const WR={req:["admin","clerk"],permits:["admin","clerk","engineer"],props:["admin","cashier","clerk"],fees:["admin","cashier"],wo:["admin","engineer"],docs:["admin","clerk"]};
+const D={};Object.keys(MAP).forEach(c=>D[c]=[]);let USERS=[],TOKEN=null,ME=null,loginErr="";
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+try{TOKEN=sessionStorage.getItem("tok");ME=JSON.parse(sessionStorage.getItem("me"))}catch(e){}
+let L=ls("lang")||"en",view=location.hash.slice(1)||"dash",sel=null,chk=new Set(),q="",pending=false;
+const t=s=>L=="ar"&&AR[s]||s,$=s=>document.querySelector(s),fmt=n=>Number(n||0).toLocaleString("en-US"),today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tag=s=>`<span class="tag ${s}">${t(LBL[s])}</span>`;
+const total=f=>(f.rental||0)+(f.sewer||0)+(f.transfer||0)+(f.penalty||0);
+const tbl=(h,rows,nc=[])=>rows.length?`<div class="tw"><table><tr>${h.map((x,i)=>`<th class="${nc.includes(i)?"n":""}">${t(x)}</th>`).join("")}</tr>${rows.join("")}</table></div>`:`<div class="empty">${t("Nothing here yet.")}</div>`;
+const sorted=a=>[...a].sort((x,y)=>String(x.id).localeCompare(String(y.id),undefined,{numeric:true}));
+const opts=(a,v)=>a.map(x=>`<option value="${x}" ${x==v?"selected":""}>${t(x)}</option>`).join("");
+const can=k=>ME&&(WR[k]||[]).includes(ME.role);
+let canWrite=true;
+function toast(m){const e=$("#toast");e.textContent=t(m);e.style.display="block";setTimeout(()=>e.style.display="none",3500)}
+async function call(m,p,b){const r=await fetch("/api/"+p,{method:m,headers:{"Content-Type":"application/json",...(TOKEN?{Authorization:"Bearer "+TOKEN}:{})},body:b?JSON.stringify(b):undefined});
+ if(r.status==401&&TOKEN){out();throw 401}if(r.status==403){toast("Request not allowed for your role.");throw 403}if(!r.ok){toast("Could not save. Check your access and try again.");throw r.status}return r}
+const J=async(...a)=>(await call(...a)).json();
+const put=(c,d)=>J("POST",MAP[c],d).then(async x=>{await load();return x}).catch(()=>{});
+const upd=(c,id,d)=>J("PUT",MAP[c]+"/"+id,d).then(load).catch(()=>{});
+function out(){TOKEN=ME=null;try{sessionStorage.clear()}catch(e){}draw()}
+async function load(){if(!TOKEN)return;try{const o=await J("GET","data");for(const c in MAP)D[c]=o[MAP[c]];if(ME.role=="admin")USERS=await J("GET","users");redraw()}catch(e){if(e!==401)toast("Connection lost. Retrying…")}}
+const V={
+dash(){const due=D.fees.filter(f=>!f.paid).reduce((a,f)=>a+total(f),0),col=D.receipts.reduce((a,r)=>a+r.total,0);
+ const empty=!D.props.length&&!D.req.length?`<div class="note">${t("The database is empty. Load sample data to explore, or start adding records.")} <button class="b" data-a="seed">${t("Load sample data")}</button></div>`:"";
+ return`<h2>${t("Dashboard")}</h2><p class="sub">${t("Live indicators across all modules.")}</p>${empty}<div class="grid">
+ <div class="k"><b>${D.req.filter(r=>r.status!="done").length}</b><span>${t("Open citizen requests")}</span></div>
+ <div class="k"><b>${D.permits.filter(p=>p.status=="pending").length}</b><span>${t("Permits awaiting approval")}</span></div>
+ <div class="k"><b>${D.wo.filter(w=>w.status!="done").length}</b><span>${t("Active work orders")}</span></div>
+ <div class="k"><b>${fmt(due)}</b><span>${t("Fees outstanding (LBP)")}</span></div>
+ <div class="k"><b>${fmt(col)}</b><span>${t("Collected (LBP)")}</span></div></div>
+ <div class="panel"><b>${t("Latest requests")}</b>${tbl(["ID","Citizen","Subject","Status"],sorted(D.req).slice(-5).reverse().map(r=>`<tr><td>${r.id}</td><td>${esc(r.citizen)}</td><td>${esc(t(r.subject))}</td><td>${tag(r.status)}</td></tr>`))}</div>`},
+req(){return`<h2>${t("Requests & complaints")}</h2><p class="sub">${t("Register, assign and follow up with clear status.")}</p>
+ <div class="panel"><div class="bar"><input id="c" placeholder="${t("Citizen name")}"><select id="ty">${opts(["Request","Complaint"])}</select><input id="s" placeholder="${t("Subject")}" size="30"><button class="b" data-a="addreq">${t("Register request")}</button></div>
+ ${tbl(["ID","Citizen","Type","Subject","Date","Status",""],sorted(D.req).map(r=>`<tr><td>${r.id}</td><td>${esc(r.citizen)}</td><td>${t(r.type)}</td><td>${esc(t(r.subject))}</td><td>${esc(r.date)}</td><td>${tag(r.status)}</td><td>${r.status!="done"?`<button class="b g" data-a="advreq" data-id="${r.id}">${t(r.status=="new"?"Start":"Close")}</button>`:""}</td></tr>`))}</div>`},
+permits(){return`<h2>${t("Permits & licences")}</h2><p class="sub">${t("Approval workflow")}: ${STEPS.map(t).join(" ← ".replace(/.*/,L=="ar"?" ← ":" → "))}</p>
+ <div class="panel"><div class="bar"><input id="ap" placeholder="${t("Applicant")}"><select id="ki">${opts(["Building permit","Business licence","Certificate"])}</select><button class="b" data-a="addperm">${t("Submit application")}</button></div>
+ ${tbl(["ID","Applicant","Type","Current step","Status",""],sorted(D.permits).map(p=>`<tr><td>${p.id}</td><td>${esc(p.applicant)}</td><td>${t(p.kind)}</td><td>${t(STEPS[p.step])}</td><td>${tag(p.status)}</td><td>${p.status=="pending"?`<button class="b g" data-a="advperm" data-id="${p.id}">${t(p.step>=2?"Approve & issue":"Next step")}</button> <button class="b g" data-a="rejperm" data-id="${p.id}">${t("Reject")}</button>`:""}</td></tr>`))}</div>`},
+fees(){const ps=sorted(D.props);const p=ps.find(x=>x.id==sel)||ps[0];
+ if(!p)return`<h2>${t("Property records & fees")}</h2><div class="panel">${V.addprop()}</div>`;
+ const fs=D.fees.filter(f=>f.prop==p.id).sort((a,b)=>a.year-b.year),ids=fs.filter(f=>chk.has(f.id)&&!f.paid),tt=ids.reduce((a,f)=>a+total(f),0);
+ return`<h2>${t("Property records & fees")}</h2><p class="sub">${t("Pick a property, tick the years to collect, then issue a receipt.")}</p>
+ <div class="panel"><div class="bar"><select id="pp">${ps.map(x=>`<option value="${x.id}" ${x.id==p.id?"selected":""}>${x.id} – ${esc(x.owner)}</option>`).join("")}</select><span class="sub" style="margin:0">${t("Block")} ${esc(p.block)} · ${esc(t(p.address))} · ${t(p.zone)}</span></div>
+ ${tbl(["","Year","Rental value fee","Sidewalk & sewer fee","Transfer fee","Late penalty","Total","Status"],fs.map(f=>`<tr><td><input type="checkbox" data-a="chk" data-id="${f.id}" ${f.paid?"disabled":""} ${chk.has(f.id)&&!f.paid?"checked":""}></td><td>${f.year}</td><td class="n">${fmt(f.rental)}</td><td class="n">${fmt(f.sewer)}</td><td class="n">${fmt(f.transfer)}</td><td class="n">${fmt(f.penalty)}</td><td class="n">${fmt(total(f))}</td><td>${tag(f.paid?"paid":"late")}</td></tr>`),[2,3,4,5,6])}
+ <div class="tot"><span>${t("Selected")}: ${fmt(tt)} ${t("LBP")}</span><button class="b" data-a="receipt" ${ids.length?"":"disabled"}>${t("Issue receipt")}</button></div></div>
+ <div class="panel"><b>${t("Receipts issued")}</b>${tbl(["No.","Date","Property","Years","Total",""],D.receipts.sort((a,b)=>b.ts-a.ts).map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.date)}</td><td>${esc(r.prop)}</td><td>${esc(r.years)}</td><td class="n">${fmt(r.total)}</td><td><button class="b g noprint" data-a="print" data-id="${esc(r.id)}">${t("Print")}</button></td></tr>`),[4])}</div>
+ <div class="panel">${V.addprop()}</div>`},
+addprop(){return`<div class="bar"><b>${t("Add property")}</b><input id="ow" placeholder="${t("Owner")}"><input id="bl" placeholder="${t("Block")}" size="6"><input id="ad" placeholder="${t("Address")}"><select id="zo">${opts(["Residential","Commercial"])}</select><button class="b" data-a="addprop">${t("Add")}</button></div>`},
+wo(){return`<h2>${t("Work orders")}</h2><p class="sub">${t("Plan maintenance, dispatch teams, track completion.")}</p>
+ <div class="panel"><div class="bar"><input id="tk" placeholder="${t("Task")}" size="28"><select id="tm">${opts(["Roads A","Electric","Water","Sanitation"])}</select><button class="b" data-a="addwo">${t("Dispatch team")}</button></div>
+ ${tbl(["ID","Task","Team","Date","Status",""],sorted(D.wo).map(w=>`<tr><td>${w.id}</td><td>${esc(t(w.task))}</td><td>${t(w.team)}</td><td>${esc(w.date)}</td><td>${tag(w.status)}</td><td>${w.status!="done"?`<button class="b g" data-a="advwo" data-id="${w.id}">${t(w.status=="open"?"Start":"Mark done")}</button>`:""}</td></tr>`))}</div>`},
+docs(){const s=q.toLowerCase();return`<h2>${t("Document archive")}</h2><p class="sub">${t("Index and retrieve decisions and correspondence.")}</p>
+ <div class="panel"><div class="bar"><input id="qs" placeholder="${t("Search archive")}" value="${esc(q)}"><input id="dt" placeholder="${t("Title")}" size="26"><select id="dy">${opts(["Decision","Correspondence","Contract"])}</select><button class="b" data-a="adddoc">${t("Archive document")}</button></div>
+ ${tbl(["ID","Title","Type","Date"],sorted(D.docs).filter(d=>(t(d.title)+t(d.type)).toLowerCase().includes(s)).map(d=>`<tr><td>${d.id}</td><td>${esc(t(d.title))}</td><td>${t(d.type)}</td><td>${esc(d.date)}</td></tr>`))}</div>`},
+audit(){return`<h2>${t("Audit trail")}</h2><p class="sub">${t("Every change made to the system.")}</p><div class="panel">${tbl(["Time","User","Action"],[...D.audit].sort((a,b)=>b.ts-a.ts).map(a=>`<tr><td>${new Date(a.ts).toLocaleString(L=="ar"?"ar-LB":"en-GB")}</td><td>${esc(a.user)}</td><td>${t(a.k)} ${esc(a.ref||"")}</td></tr>`))}</div>`},
+users(){const R=["admin","clerk","engineer","cashier","viewer"];return`<h2>${t("Users")}</h2><div class="panel"><div class="bar"><input id="un" placeholder="${t("Username")}"><input id="nm" placeholder="${t("Name")}"><select id="rl">${opts(R)}</select><input id="pw" type="password" placeholder="${t("Password (8+ characters)")}"><button class="b" data-a="adduser">${t("Add user")}</button></div>
+ ${tbl(["Username","Name","Role","Active",""],USERS.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.name)}</td><td><select data-a="role" data-id="${u.id}">${opts(R,u.role)}</select></td><td>${u.active?"✓":"—"}</td><td><button class="b g" data-a="toggle" data-id="${u.id}">${t(u.active?"Disable":"Enable")}</button> <button class="b g" data-a="resetpw" data-id="${u.id}">${t("Reset password")}</button></td></tr>`))}</div>
+ <button class="b g" data-a="backup">${t("Download backup")}</button>`}};
+
+const VIEWS=()=>[["dash","Dashboard"],["req","Requests & complaints"],["permits","Permits & licences"],["fees","Property records & fees"],["wo","Work orders"],["docs","Document archive"],["audit","Audit trail"],...(ME&&ME.role=="admin"?[["users","Users"]]:[])];
+function draw(){const h=document.documentElement;h.lang=L;h.dir=L=="ar"?"rtl":"ltr";document.title=t("Municipality Management System");
+ if(!TOKEN){$("#nav").style.display="none";$("#main").innerHTML=`<div class="login"><h2>${t("Municipality Management System")}</h2><input id="lu" placeholder="${t("Username")}" autocomplete="username"><input id="lp" type="password" placeholder="${t("Password")}" autocomplete="current-password"><button class="b" data-a="login" style="width:100%">${t("Sign in")}</button><p style="color:var(--bad)">${loginErr?t(loginErr):""}</p><button class="b g" data-a="lang" style="width:100%">${L=="ar"?"English":"العربية"}</button></div>`;return}
+ $("#nav").style.display="";$("#nav").innerHTML=`<h1>${t("Municipality Management System")}</h1><small>${esc(ME.name)} · ${t(ME.role)}</small>`+VIEWS().map(([k,l])=>`<button class="${view==k?"on":""}" data-v="${k}">${t(l)}</button>`).join("")+`<button class="lang" data-a="lang">${L=="ar"?"English":"العربية"}</button><button class="lang" data-a="out">${t("Sign out")}</button>`;
+ $("#main").innerHTML=(V[view]||V.dash)()}
+const redraw=()=>{const a=document.activeElement;if(a&&/INPUT|SELECT/.test(a.tagName)&&a.type!="checkbox"&&a.value){pending=true;return}pending=false;draw()};
+document.addEventListener("focusout",()=>{if(pending)setTimeout(redraw,50)});
+const val=id=>($("#"+id)?.value||"").trim();
+const A={
+lang(){L=L=="ar"?"en":"ar";ls("lang",L);draw()},out,
+async login(){try{const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:val("lu"),password:$("#lp").value})});
+ if(r.status==429){loginErr="Too many attempts. Wait a minute.";return draw()}if(!r.ok){loginErr="Wrong username or password.";return draw()}
+ const d=await r.json();TOKEN=d.token;ME=d.user;loginErr="";try{sessionStorage.setItem("tok",TOKEN);sessionStorage.setItem("me",JSON.stringify(ME))}catch(e){}view="dash";await load()}catch(e){}},
+async seed(){await J("POST","seed").catch(()=>{});load()},
+addreq(){const c=val("c"),s=val("s");if(c&&s)put("req",{citizen:c,type:val("ty"),subject:s})},
+advreq(id){const r=D.req.find(x=>x.id==id);upd("req",id,{status:r.status=="new"?"prog":"done"})},
+addperm(){const a=val("ap");if(a)put("permits",{applicant:a,kind:val("ki"),step:0,status:"pending"})},
+advperm(id){const p=D.permits.find(x=>x.id==id),s=p.step+1;upd("permits",id,{step:s,status:s>=3?"approved":"pending"})},
+rejperm(id){upd("permits",id,{status:"rejected"})},
+chk(id,el){el.checked?chk.add(id):chk.delete(id);draw()},
+async receipt(){const p=sel||sorted(D.props)[0].id,ids=D.fees.filter(f=>f.prop==p&&chk.has(f.id)&&!f.paid).map(f=>f.id);if(!ids.length)return;
+ try{const r=await J("POST","receipts",{fees:ids});ids.forEach(i=>chk.delete(i));await load();A.print(r.id)}catch(e){}},
+async addprop(){const o=val("ow");if(!o)return;const r=await put("props",{owner:o,block:val("bl")||"-",address:val("ad")||"-",zone:val("zo")});if(r){sel=r.id;await put("fees",{prop:r.id,year:new Date().getFullYear(),rental:50000,sewer:15000,transfer:0,penalty:0,paid:0})}},
+addwo(){const k=val("tk");if(k)put("wo",{task:k,team:val("tm"),status:"open"})},
+advwo(id){const w=D.wo.find(x=>x.id==id);upd("wo",id,{status:w.status=="open"?"prog":"done"})},
+adddoc(){const k=val("dt");if(k)put("docs",{title:k,type:val("dy")})},
+async adduser(){try{await J("POST","users",{username:val("un"),name:val("nm"),role:val("rl"),password:$("#pw").value});load()}catch(e){}},
+toggle(id){const u=USERS.find(x=>x.id==id);J("PUT","users/"+id,{active:u.active?0:1}).then(load).catch(()=>{})},
+resetpw(id){const p=prompt(t("New password (8+ characters)"));if(p)J("PUT","users/"+id,{password:p}).catch(()=>{})},
+async backup(){const r=await call("GET","backup"),b=await r.blob(),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="municipality-"+today()+".db";a.click()},
+print(id){const r=D.receipts.find(x=>x.id==id);if(!r)return;const p=D.props.find(x=>x.id==r.prop)||{},w=window.open("","_blank");if(!w)return;
+ const rtl=L=="ar";w.document.write(`<!doctype html><html dir="${rtl?"rtl":"ltr"}" lang="${L}"><meta charset="utf-8"><title>${esc(r.id)}</title><body style="font:16px Cairo,Arial,sans-serif;max-width:560px;margin:30px auto;padding:20px;border:2px solid #143049"><h2 style="text-align:center">${t("Municipality")}</h2><h3 style="text-align:center">${t("Receipt")} ${esc(r.id)}</h3><p>${t("Date")}: ${esc(r.date)}</p><p>${t("Received from")}: ${esc(p.owner||"")}</p><p>${t("Property")}: ${esc(r.prop)} – ${t("Block")} ${esc(p.block||"")}</p><p>${t("Years")}: ${esc(r.years)}</p><p style="font-size:20px"><b>${t("Total")}: ${fmt(r.total)} ${t("LBP")}</b></p><p>${t("Cashier")}: ${esc(r.cashier||"")}</p><script>onload=()=>print()<\/script></body></html>`);w.document.close()}};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a],[data-v]");if(!el||el.tagName=="SELECT"||el.type=="checkbox")return;if(el.dataset.v){view=el.dataset.v;location.hash=view;return draw()}const f=A[el.dataset.a];if(f)f(el.dataset.id,el)});
+document.addEventListener("change",e=>{const d=e.target.dataset||{};if(e.target.id=="pp"){sel=e.target.value;chk.clear();draw()}if(d.a=="chk")A.chk(d.id,e.target);if(d.a=="role")J("PUT","users/"+d.id,{role:e.target.value}).then(load).catch(()=>load())});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&(e.target.id=="lu"||e.target.id=="lp"))A.login()});
+document.addEventListener("input",e=>{if(e.target.id=="qs"){q=e.target.value;const p=e.target.selectionStart;draw();const i=$("#qs");i.focus();i.setSelectionRange(p,p)}});
+draw();if(TOKEN)load();setInterval(()=>{if(TOKEN&&!document.hidden)load()},15000);
+</script></body></html>
+
